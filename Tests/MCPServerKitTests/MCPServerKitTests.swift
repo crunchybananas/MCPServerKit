@@ -61,4 +61,32 @@ struct MCPServerKitTests {
       #expect(registry.isToolEnabled("other.tool") == true)
     }
   }
+
+  @Test
+  func serverRegistersBuiltInScreenshotTool() async {
+    await MainActor.run {
+      let server = MCPServer(port: 0)
+      #expect(server.registry.definition(named: "app.screenshot") != nil)
+      #expect(server.registry.handler(for: "app.screenshot") != nil)
+    }
+  }
+
+  @Test
+  func serverCanOptOutOfBuiltInTools() async {
+    await MainActor.run {
+      let server = MCPServer(port: 0, includeBuiltInTools: false)
+      #expect(server.registry.definition(named: "app.screenshot") == nil)
+    }
+  }
+
+  @Test
+  func screenshotDefinitionHasCorrectSchema() async {
+    await MainActor.run {
+      let def = MCPScreenshotToolHandler.definition
+      #expect(def.name == "app.screenshot")
+      #expect(def.category == .app)
+      #expect(def.isMutating == false)
+      #expect(def.requiresForeground == false)
+    }
+  }
 }

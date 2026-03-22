@@ -38,12 +38,18 @@ public final class MCPServer {
     port: Int = 8765,
     lanModeEnabled: Bool = false,
     config: MCPServerConfigProviding? = nil,
-    registry: MCPToolRegistry = MCPToolRegistry()
+    registry: MCPToolRegistry = MCPToolRegistry(),
+    includeBuiltInTools: Bool = true
   ) {
     self.port = port
     self.lanModeEnabled = lanModeEnabled
     self.config = config ?? MCPUserDefaultsConfig()
     self.registry = registry
+
+    if includeBuiltInTools {
+      registry.register(MCPScreenshotToolHandler.definition)
+      registry.register(handler: MCPScreenshotToolHandler())
+    }
   }
 
   // MARK: - Server Lifecycle
